@@ -1,0 +1,93 @@
+<div class="container mt-4">
+    <h2 class="mb-4">Reportes</h2>
+
+    <!-- Resumen Dashboard -->
+    <div class="row mb-4" *ngIf="resumen">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Clientes</h5>
+                    <h2>{{ resumen.totalClientes }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Vehículos Disponibles</h5>
+                    <h2>{{ resumen.vehiculosDisponibles }} / {{ resumen.totalVehiculos }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Contratos Activos</h5>
+                    <h2>{{ resumen.contratosActivos }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Ingresos Totales</h5>
+                    <h2>${{ resumen.ingresosTotales }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial de Contratos por Cliente -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Historial de Contratos por Cliente</h5>
+        </div>
+        <div class="card-body">
+            <div class="accordion" id="accordionClientes">
+                <div class="accordion-item" *ngFor="let r of reporteClientes">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" [class.collapsed]="clienteExpandido !== r.clienteId"
+                            type="button" (click)="toggleCliente(r.clienteId)">
+                            <div class="d-flex justify-content-between w-100 me-3">
+                                <span><strong>{{ r.clienteNombre }}</strong> - {{ r.clienteCedula }}</span>
+                                <span>
+                                    <span class="badge bg-primary me-2">{{ r.totalContratos }} contratos</span>
+                                    <span class="badge bg-success">${{ r.montoTotal }}</span>
+                                </span>
+                            </div>
+                        </button>
+                    </h2>
+                    <div class="accordion-collapse collapse" [class.show]="clienteExpandido === r.clienteId">
+                        <div class="accordion-body">
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Vehículo</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Fin</th>
+                                        <th>Total</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let c of r.contratos">
+                                        <td>{{ c.id }}</td>
+                                        <td>{{ c.vehiculo }}</td>
+                                        <td>{{ c.fechaInicio | date:'shortDate' }}</td>
+                                        <td>{{ c.fechaFin | date:'shortDate' }}</td>
+                                        <td>${{ c.total }}</td>
+                                        <td><span [class]="getEstadoClass(c.estado)">{{ c.estado }}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p *ngIf="reporteClientes.length === 0" class="text-center text-muted mt-3">
+                No hay datos de contratos para mostrar
+            </p>
+        </div>
+    </div>
+</div>
